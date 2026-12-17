@@ -60,4 +60,4 @@ Truck loading uses game routines found by Trainer Plus (nykez, MIT licence, see 
 
 **Use at your own risk, no warranty, no liability. Back up your saves first.**
 
-Made by **Indjefb**.
+Made by **SoL0moon**.
