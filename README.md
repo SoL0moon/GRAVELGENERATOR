@@ -1,9 +1,9 @@
 
 <h1 align="center">GRAVELGENERATOR - NO ROCKS NEEDED - DRIVEABLE</h1>
 
-<h2 align="center"><a href="GRAVEL_URL"><b>&gt;&gt;&gt; DOWNLOAD ON NEXUS MODS &lt;&lt;&lt;</b></a></h2>
+<h2 align="center"><a href="https://www.nexusmods.com/dirttown/mods/481"><b>&gt;&gt;&gt; DOWNLOAD ON NEXUS MODS &lt;&lt;&lt;</b></a></h2>
 
-<p align="center"><b>1.7.0 needs <a href="LOADER_URL">Open Dirt Mod Loader</a> 0.1.0 or newer. Install the loader first.</b></p>
+<p align="center"><b>1.7.0 needs <a href="https://www.nexusmods.com/dirttown/mods/583">Open Dirt Mod Loader</a> 0.1.0 or newer. Install the loader first.</b></p>
 
 ---
 
@@ -16,9 +16,9 @@ Mostly drivable – put them wherever you want.
 
 ## Install
 
-1. Install **[Open Dirt Mod Loader](LOADER_URL)** and close Dirt Town.
+1. Install **[Open Dirt Mod Loader](https://www.nexusmods.com/dirttown/mods/583)** and close Dirt Town.
 2. Back up your saves (`AppData\Roaming\Dirt Town`).
-3. Download **GRAVELGENERATOR 1.7.0** from [Nexus Mods](GRAVEL_URL) (or [Releases](https://github.com/SoL0moon/GRAVELGENERATOR/releases/latest)) and unpack the whole zip.
+3. Download **GRAVELGENERATOR 1.7.0** from [Nexus Mods](https://www.nexusmods.com/dirttown/mods/481) (or [Releases](https://github.com/SoL0moon/GRAVELGENERATOR/releases/latest)) and unpack the whole zip.
 4. Double-click **CLICK HERE TO INSTALL.bat**, read the notice, type YES. It checks for the loader, copies the machines and writes `install-log.txt`. It does not install a loader.
 5. Start the game and buy GRAVELFEEDER or GRAVELFEEDER BIG at the forward station (VEHICLES).
 
@@ -45,7 +45,7 @@ Updating from 1.6.0: install the loader, then run the 1.7.0 installer. 1.7.0 doe
 
 - Dirt Town 0.2.0 public, build **`8bc760ee0dcf`** (December 20 update). Truck loading works only on this build; on any
   other build it switches itself off (the log says why) and only the ground pile works.
-- [Open Dirt Mod Loader](LOADER_URL) 0.1.0 or newer.
+- [Open Dirt Mod Loader](https://www.nexusmods.com/dirttown/mods/583) 0.1.0 or newer.
 
 ## Source
 
