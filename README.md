@@ -1,10 +1,9 @@
+
 <h1 align="center">GRAVELGENERATOR - NO ROCKS NEEDED - DRIVEABLE</h1>
 
-<h2 align="center"><a href="https://github.com/SoL0moon/GRAVELGENERATOR/releases/latest/download/GRAVELGENERATOR-1.6.0-installer.zip"><b>&gt;&gt;&gt; CLICK HERE TO DOWNLOAD THE EASY INSTALLER &lt;&lt;&lt;</b></a></h2>
+<h2 align="center"><a href="GRAVEL_URL"><b>&gt;&gt;&gt; DOWNLOAD ON NEXUS MODS &lt;&lt;&lt;</b></a></h2>
 
-<p align="center"><sub>(the download starts right away - unpack the zip, double-click <b>CLICK HERE TO INSTALL.bat</b>, type <b>YES</b>, done)</sub></p>
-
-<p align="center"><b>The installer also sets up the Modloader Fix 1.0 for the Dec 20 game update - nothing else to download.</b></p>
+<p align="center"><b>1.7.0 needs <a href="LOADER_URL">Open Dirt Mod Loader</a> 0.1.0 or newer. Install the loader first.</b></p>
 
 ---
 
@@ -15,30 +14,18 @@ Two blue gravel machines for **Dirt Town** that make gravel out of nothing and l
 
 Mostly drivable – put them wherever you want.
 
-## Install in 3 steps
+## Install
 
-1. Download **[GRAVELGENERATOR-1.6.0-installer.zip](https://github.com/SoL0moon/GRAVELGENERATOR/releases/latest/download/GRAVELGENERATOR-1.6.0-installer.zip)** and unpack it (right-click > Extract All).
-2. Close Dirt Town, then double-click **CLICK HERE TO INSTALL.bat** and type YES.
-3. Start the game and buy GRAVELFEEDER at the forward station (VEHICLES).
-
-That's it – the installer also sets up the Modloader Fix 1.0 and turns on extended Luau. **Nothing else to download.**
+1. Install **[Open Dirt Mod Loader](LOADER_URL)** and close Dirt Town.
+2. Back up your saves (`AppData\Roaming\Dirt Town`).
+3. Download **GRAVELGENERATOR 1.7.0** from [Nexus Mods](GRAVEL_URL) (or [Releases](https://github.com/SoL0moon/GRAVELGENERATOR/releases/latest)) and unpack the whole zip.
+4. Double-click **CLICK HERE TO INSTALL.bat**, read the notice, type YES. It checks for the loader, copies the machines and writes `install-log.txt`. It does not install a loader.
+5. Start the game and buy GRAVELFEEDER or GRAVELFEEDER BIG at the forward station (VEHICLES).
 
 Windows says "Windows protected your PC"? Click **More info > Run anyway**. Never played Dirt Town on this PC? Start it once to the main menu first.
-Back up your saves first (`AppData\Roaming\Dirt Town`). 1.6.0 is for Dirt Town build `8bc760ee0dcf` (December 20 update).
+Installing by hand is explained in the `README.txt` inside the zip.
 
-## Manual install (advanced, without installer)
-
-Only if you don't want the installer. The manual zip is on Nexus.
-
-1. Install [Modloader Fix 1.0](https://github.com/SoL0moon/DIRT-TOWN-MODLOADER-FIX/releases/latest) and start the game once.
-2. Close Dirt Town.
-3. Unpack the zip **into the game folder** (the folder with `dirttown.exe`).
-   Steam: right-click Dirt Town > Manage > Browse local files.
-   You get `mods\gravelfeeder\`, `mods\gravelfeeder_machine\` and `mods\gravelfeeder_big_machine\`.
-4. Open `<game>\mod_configs\mod_loader.ini` and set `extended luau = true`.
-5. Start the game. The Mod Loader copies both machines into the game's mods folder by itself.
-
-Updating from 1.5.0: unpack over the old files.
+Updating from 1.6.0: install the loader, then run the 1.7.0 installer. 1.7.0 does not work with the old Dirt Town Mod Loader.
 
 ## Use
 
@@ -47,20 +34,18 @@ Updating from 1.5.0: unpack over the old files.
 - **PageUp** 100 m³/min, **PageDown** 50 m³/min.
 - **Alt+PageUp / Alt+PageDown**: loading zone bigger / smaller.
 - Park the truck bed under the end of the belt. A full truck is left alone; empty it and it is loaded again.
+- Change keys in `mod_configs\gravelfeeder.ini`, they count in the game within a second.
 
 ## Multiplayer
 
-- Every player needs the mod.
-- The host's game runs the machines. Guests walk up and use the same keys – they are sent to the host.
-- A guest can drive a feeder too, it keeps working.
+- Every player needs the mod and the loader.
+- The host's game runs the machines. In 1.7.0 the host uses the keys; keys for guests come with a later loader version.
 
 ## Needs
 
-- Dirt Town 0.2.0 public, build **`8bc760ee0dcf`**. Truck loading works only on this build; on any other build it
-  switches itself off (the log says why) and only the ground pile works.
-- A Dirt Town Mod Loader that supports `8bc760ee0dcf`: for now the unofficial
-  [Modloader Fix 1.0](https://github.com/SoL0moon/DIRT-TOWN-MODLOADER-FIX/releases/latest), later the
-  [official loader](https://github.com/veilednet/DirtTownModLoader).
+- Dirt Town 0.2.0 public, build **`8bc760ee0dcf`** (December 20 update). Truck loading works only on this build; on any
+  other build it switches itself off (the log says why) and only the ground pile works.
+- [Open Dirt Mod Loader](LOADER_URL) 0.1.0 or newer.
 
 ## Source
 
@@ -76,8 +61,7 @@ See [`source/README.md`](source/README.md) for the game routines it uses. See [C
 - GRAVELGENERATOR / GRAVELFEEDER: **SoL0moon**
 - The way truck loading calls the game comes from [Dirt Town Casual / Trainer Plus](https://github.com/nykez/DirtTownCasual)
   by nykez, MIT licence (`docs/LICENSE_TrainerPlus.txt` in the zip, `source/mod/docs/LICENSE_TrainerPlus.txt`).
-- [Dirt Town Mod Loader](https://github.com/veilednet/DirtTownModLoader) by veilednet, MIT licence
-  (`source/sdk/modloader.h`, `source/sdk/LICENSE-modloader.txt`); port to `8bc760ee0dcf` by Fabinext.
+- `source/sdk/opendirt.h`: plugin API of Open Dirt Mod Loader, MIT licence.
 
 ## Licence
 

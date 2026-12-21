@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.7.0
+- **Runs on Open Dirt Mod Loader** 0.1.0 or newer (Nexus Mods). The Modloader Fix is no longer bundled or
+  installed, and `extended luau` is not needed.
+- `gravelfeeder.dll` uses the Open Dirt API (`sdk/opendirt.h`). Its settings are declared by the DLL itself
+  (`mod_configs\gravelfeeder.ini`), `mod.toml` is gone.
+- Multiplayer: guests' keys are not sent to the host yet (comes with a later loader version).
+
 ## 1.6.0
 - **Dirt Town build 8bc760ee0dcf** (0.2.0 public, December 20 update) is supported again.
 - **Truck loading rewritten** (new `gravelfeeder.dll`, source included): finds the truck bed under the belt through

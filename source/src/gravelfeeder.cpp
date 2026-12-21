@@ -11,7 +11,8 @@
 //
 // Truck loading uses the game's own bed fills, the way Dirt Town Casual (formerly Trainer Plus, nykez, MIT licence)
 // calls them; see game8bc.h.
-#include "modloader.h"
+#include <windows.h>
+#include "opendirt.h"
 #include "game8bc.h"
 #include <cmath>
 #include <cstdio>
@@ -19,8 +20,8 @@
 #include <vector>
 
 static const char* const MOD = "gravelfeeder";
-static const MLApi* ml = nullptr;
-static const MLLuau* lu = nullptr;
+static const OdlHost* ml = nullptr;
+static const OdlLua* lu = nullptr;
 static bool g_loading = false;                             // the game build is known: trucks can be loaded
 static CRITICAL_SECTION g_cs;
 
@@ -61,16 +62,14 @@ namespace {
 
     Feeder* Find(int id) { for (auto& f : g_feeders) if (f.id == id) return &f; return nullptr; }
     bool IsHost() {
-        if (!ml || ml->version < 5 || !ml->Session) return true;
-        int p = 0;
-        return !ml->Session(&p) || p == 0;
+        return !ml || ml->is_host();
     }
     void ReadZone() {
         ULONGLONG now = GetTickCount64();
         if (now - g_zoneRead < 1000) return;
         g_zoneRead = now;
         char v[32] = "";
-        if (ml->Setting(MOD, "zone", v, sizeof v) > 0) {
+        if (ml->setting(MOD, "zone", v, sizeof v) > 0) {
             double z = atof(v);
             if (z >= 1.0 && z <= 15.0) g_zone = z;
         }
@@ -81,11 +80,11 @@ namespace {
         g_zone = z;
         char v[32];
         snprintf(v, sizeof v, "%.2f", z);
-        ml->SetSetting(MOD, "zone", v);
-        ml->Log(MOD, "loading zone %.2f m", z);
+        ml->set_setting(MOD, "zone", v);
+        ml->log(MOD, "loading zone %.2f m", z);
         char t[64];
         snprintf(t, sizeof t, "GRAVELFEEDER zone: %.2f m", z);
-        ml->Toast(t);
+        ml->toast(t);
     }
 
     // the nearest bed to the drop point that is not the feeder's own; dist -1 when there is none
@@ -121,13 +120,13 @@ namespace {
             f.bedDist = d; f.bedPos = at; strncpy_s(f.bedName, nm, _TRUNCATE);
             const bool under = d >= 0 && d <= g_zone;
             if (!under) {
-                if (f.loading) ml->Log(MOD, "no truck under the belt any more (%.1f m in all into trucks)", f.intoTrucks);
+                if (f.loading) ml->log(MOD, "no truck under the belt any more (%.1f m in all into trucks)", f.intoTrucks);
                 f.loading = false; f.full = false; f.fullHits = 0; f.acc = 0; f.bedMachine = 0; f.lastFill = now;
                 continue;
             }
             if (b.machine != f.bedMachine) {
                 f.bedMachine = b.machine; f.full = false; f.fullHits = 0; f.acc = 0; f.lastFill = now;
-                ml->Log(MOD, "loading %s (%s, container %d), %.1f m from the drop point", nm,
+                ml->log(MOD, "loading %s (%s, container %d), %.1f m from the drop point", nm,
                         b.kind == g8::BedKind::Tipper ? "tipper box" : "bed", b.container, d);
             }
             f.loading = true;
@@ -140,7 +139,7 @@ namespace {
             if (f.acc < 0.02) continue;
             if (g_gravel < 0) g_gravel = g8::MaterialIndex(s, "gravel");
             if (g_gravel < 0) {
-                if (!g_toldNoGravel) { g_toldNoGravel = true; ml->Log(MOD, "fill_near: no material called gravel"); }
+                if (!g_toldNoGravel) { g_toldNoGravel = true; ml->log(MOD, "fill_near: no material called gravel"); }
                 f.loading = false;
                 continue;
             }
@@ -150,16 +149,16 @@ namespace {
             const double laid = g8::FillBed(s, b, g_gravel, want, err, sizeof err);
             if (laid < 0) {
                 static char lastErr[160] = "";
-                if (strcmp(lastErr, err)) { strcpy_s(lastErr, err); ml->Log(MOD, "fill refused: %s", err); }
+                if (strcmp(lastErr, err)) { strcpy_s(lastErr, err); ml->log(MOD, "fill refused: %s", err); }
                 f.loading = false;
                 continue;
             }
             f.acc = 0;
             f.intoTrucks += laid;
             if (laid < want * 0.3) {
-                if (++f.fullHits >= 3 && !f.full) { f.full = true; ml->Log(MOD, "%s is full (%.1f m3 aboard)", nm, f.aboard); }
+                if (++f.fullHits >= 3 && !f.full) { f.full = true; ml->log(MOD, "%s is full (%.1f m3 aboard)", nm, f.aboard); }
             } else {
-                if (f.full) ml->Log(MOD, "%s takes gravel again", nm);
+                if (f.full) ml->log(MOD, "%s takes gravel again", nm);
                 f.full = false; f.fullHits = 0;
             }
         }
@@ -185,7 +184,7 @@ namespace {
         case 0: snprintf(state, sizeof state, "OFF"); break;
         case 1: snprintf(state, sizeof state, "ON %s gravel running (%.0f %s/min)", kDash, f.rate, kM3); break;
         case 2: snprintf(state, sizeof state, "ON %s pile full, waiting", kDash); break;
-        case 3: snprintf(state, sizeof state, "ERROR %s see mods\\modloader.log", kDash); break;
+        case 3: snprintf(state, sizeof state, "ERROR %s see mods\\opendirt.log", kDash); break;
         case 4: snprintf(state, sizeof state, "ON %s a vehicle is under the belt, waiting", kDash); break;
         case 5: snprintf(state, sizeof state, "ON %s loading a truck (%.0f %s/min)", kDash, f.rate, kM3); break;
         case 6: snprintf(state, sizeof state, "ON %s bed full, waiting", kDash); break;
@@ -204,24 +203,24 @@ namespace {
         else
             snprintf(hint, sizeof hint, "Mode %s %s %.1f %s gravel so far, %.1f %s into trucks", mode, kDash, f.total + f.intoTrucks, kM3,
                      f.intoTrucks, kM3);
-        MLCard c = {};
+        OdlCard c = {};
         c.title = title;
         c.state = state;
         c.keys = 3;
-        ml->KeyName(MOD, f.state == 0 ? "an" : "aus", k0, sizeof k0);
+        ml->key_label(MOD, f.state == 0 ? "an" : "aus", k0, sizeof k0);
         c.key[0] = k0; c.what[0] = f.state == 0 ? "Switch on" : "Switch off";
-        ml->KeyName(MOD, "modus", k1, sizeof k1);
+        ml->key_label(MOD, "modus", k1, sizeof k1);
         c.key[1] = k1; c.what[1] = f.bedsOnly ? "Mode: bed + ground" : "Mode: beds only";
-        ml->KeyName(MOD, f.rate >= 99 ? "weniger" : "mehr", k2, sizeof k2);
+        ml->key_label(MOD, f.rate >= 99 ? "weniger" : "mehr", k2, sizeof k2);
         c.key[2] = k2; c.what[2] = f.rate >= 99 ? "50 m\xC2\xB3/min" : "100 m\xC2\xB3/min";
         c.hint = hint;
-        ml->Card(&c);
+        ml->card(&c);
     }
 
     // which feeder the player is next to (within kNear); 0: none
     int NearestToPlayer() {
         double pp[3];
-        if (!g_site || !ml->PlayerPos(g_site, pp)) return 0;
+        if (!g_site || !ml->player_pos(g_site, pp)) return 0;
         const ULONGLONG now = GetTickCount64();
         int best = 0; double bd = kNear * kNear;
         for (auto& f : g_feeders) {
@@ -264,13 +263,13 @@ namespace {
             const ULONGLONG now = GetTickCount64();
             if (now - pickedAt > 100) { g_nearest = NearestToPlayer(); pickedAt = now; }
             if (g_nearest == id) {
-                if (ml->KeyPressed(MOD, "an")) cmd = 1;
-                else if (ml->KeyPressed(MOD, "aus")) cmd = 0;
-                else if (ml->KeyPressed(MOD, "modus")) cmd = 4;
-                else if (ml->KeyPressed(MOD, "mehr")) cmd = 5;
-                else if (ml->KeyPressed(MOD, "weniger")) cmd = 6;
-                if (ml->KeyPressed(MOD, "zone_plus")) SetZone(g_zone + 0.25);
-                if (ml->KeyPressed(MOD, "zone_minus")) SetZone(g_zone - 0.25);
+                if (ml->key_pressed(MOD, "an")) cmd = 1;
+                else if (ml->key_pressed(MOD, "aus")) cmd = 0;
+                else if (ml->key_pressed(MOD, "modus")) cmd = 4;
+                else if (ml->key_pressed(MOD, "mehr")) cmd = 5;
+                else if (ml->key_pressed(MOD, "weniger")) cmd = 6;
+                if (ml->key_pressed(MOD, "zone_plus")) SetZone(g_zone + 0.25);
+                if (ml->key_pressed(MOD, "zone_minus")) SetZone(g_zone - 0.25);
                 Card(*f);
             }
         }
@@ -288,28 +287,41 @@ namespace {
 }
 
 BOOL WINAPI DllMain(HINSTANCE h, DWORD why, LPVOID) {
-    if (why != DLL_PROCESS_ATTACH) return TRUE;
-    DisableThreadLibraryCalls(h);
-    InitializeCriticalSection(&g_cs);
-    if (!(ml = MLBind())) return TRUE;
-    if (ml->version < 5) { ml->Log(MOD, "this loader is too old (API %d, needs 5): GRAVELFEEDER controls are off", ml->version); return TRUE; }
+    if (why == DLL_PROCESS_ATTACH) { DisableThreadLibraryCalls(h); InitializeCriticalSection(&g_cs); }
+    return TRUE;
+}
+
+// the keys and the zone, as players find them in mod_configs\gravelfeeder.ini
+static void DeclareSettings() {
+    ml->declare_setting(MOD, "an", "Y", "Switches the GRAVELFEEDER nearby on.");
+    ml->declare_setting(MOD, "aus", "X", "Switches the GRAVELFEEDER nearby off.");
+    ml->declare_setting(MOD, "modus", "Alt+Y", "Changes the mode of the GRAVELFEEDER nearby: bed + ground (a pile when no truck is under the belt) or beds only.");
+    ml->declare_setting(MOD, "mehr", "PageUp", "Sets the GRAVELFEEDER nearby to 100 m3 per minute.");
+    ml->declare_setting(MOD, "weniger", "PageDown", "Sets the GRAVELFEEDER nearby to 50 m3 per minute.");
+    ml->declare_setting(MOD, "zone", "5.5", "How close (m) a truck's point must be to the drop point to be loaded. Alt+PageUp / Alt+PageDown change it in the game.");
+    ml->declare_setting(MOD, "zone_plus", "Alt+PageUp", "Makes the loading zone 0.25 m bigger.");
+    ml->declare_setting(MOD, "zone_minus", "Alt+PageDown", "Makes the loading zone 0.25 m smaller.");
+}
+
+extern "C" __declspec(dllexport) int OdlPluginMain(const OdlHost* host) {
+    if (!host || host->version < ODL_API_VERSION) return 0;
+    ml = host;
+    DeclareSettings();
     g_loading = g8::Init(ml->game, ml->game_id);
-    if (g_loading) ml->Log(MOD, "truck loading ON: %s", g8::Status());
-    else ml->Log(MOD, "truck loading OFF (only the ground pile): %s", g8::Status());
-    const bool tick = ml->Subscribe(MOD, ML_TICK, (void*)&OnTick) != 0;
-    lu = ml->luau;
+    if (g_loading) ml->log(MOD, "truck loading ON: %s", g8::Status());
+    else ml->log(MOD, "truck loading OFF (only the ground pile): %s", g8::Status());
+    const bool tick = ml->on_tick(MOD, &OnTick) != 0;
+    lu = ml->lua;
     bool fns = false;
-    if (lu && ml->LuauFunction) {
-        fns = ml->LuauFunction(MOD, "gravelfeeder", "register", &L_register) &&
-              ml->LuauFunction(MOD, "gravelfeeder", "report", &L_report) &&
-              ml->LuauFunction(MOD, "gravelfeeder", "debug", &L_debug);
+    if (lu) {
+        fns = ml->lua_function(MOD, "gravelfeeder", "register", &L_register) &&
+              ml->lua_function(MOD, "gravelfeeder", "report", &L_report) &&
+              ml->lua_function(MOD, "gravelfeeder", "debug", &L_debug);
     } else {
-        ml->Log(MOD, "extended luau is OFF: the GRAVELFEEDER controls do nothing until it is on");
-        ml->Toast("GRAVELFEEDER does nothing: set extended luau = true in mod_configs\\mod_loader.ini, restart the game");
+        ml->log(MOD, "the loader has no Luau on this game build: the GRAVELFEEDER controls do nothing");
     }
     char on[24] = "", off[24] = "", mode[24] = "";
-    ml->KeyName(MOD, "an", on, sizeof on); ml->KeyName(MOD, "aus", off, sizeof off); ml->KeyName(MOD, "modus", mode, sizeof mode);
-    ml->Log(MOD, "ready: tick %s, extended luau %s, Luau functions %s; keys on %s, off %s, mode %s", tick ? "yes" : "no",
-            lu ? "on" : "off", fns ? "added" : "missing", on, off, mode);
-    return TRUE;
+    ml->key_label(MOD, "an", on, sizeof on); ml->key_label(MOD, "aus", off, sizeof off); ml->key_label(MOD, "modus", mode, sizeof mode);
+    ml->log(MOD, "ready: tick %s, Luau functions %s; keys on %s, off %s, mode %s", tick ? "yes" : "no", fns ? "added" : "missing", on, off, mode);
+    return 1;
 }
