@@ -1,0 +1,9 @@
+# build outputs of source/build.bat
+source/build/
+build/
+*.obj
+*.lib
+*.exp
+*.pdb
+*.ilk
+install-log.txt

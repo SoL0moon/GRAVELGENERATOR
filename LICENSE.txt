@@ -23,3 +23,6 @@ FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
 DEALINGS IN THE SOFTWARE.
 
 Good luck and Godspeed.
+
+
+Note: When I wrote this code, only God and I knew how it worked. Now, only God knows.
