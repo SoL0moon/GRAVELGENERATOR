@@ -1,4 +1,12 @@
-# GRAVELGENERATOR – NO ROCKS NEEDED – DRIVEABLE
+<h1 align="center">GRAVELGENERATOR - NO ROCKS NEEDED - DRIVEABLE</h1>
+
+<h2 align="center"><a href="https://github.com/SoL0moon/GRAVELGENERATOR/releases/latest/download/GRAVELGENERATOR-1.6.0-installer.zip"><b>&gt;&gt;&gt; CLICK HERE TO DOWNLOAD THE EASY INSTALLER &lt;&lt;&lt;</b></a></h2>
+
+<p align="center"><sub>(the download starts right away - unpack the zip, double-click <b>CLICK HERE TO INSTALL.bat</b>, type <b>YES</b>, done)</sub></p>
+
+<p align="center"><b>The installer also sets up the Modloader Fix 1.0 for the Dec 20 game update - nothing else to download.</b></p>
+
+---
 
 Two blue gravel machines for **Dirt Town** that make gravel out of nothing and load your trucks:
 
