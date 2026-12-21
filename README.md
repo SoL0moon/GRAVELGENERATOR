@@ -7,33 +7,20 @@ Two blue gravel machines for **Dirt Town** that make gravel out of nothing and l
 
 Mostly drivable – put them wherever you want.
 
-> **1.6.0 is for Dirt Town build `8bc760ee0dcf` (December 20 update)** and needs a Mod Loader that supports that build.
-> Until the official loader does, that is the unofficial [Modloader Fix 1.0](https://github.com/SoL0moon/DIRT-TOWN-MODLOADER-FIX/releases/latest).
-> **The installer installs it for you**; for the manual zip, install it first.
+## Install in 3 steps
 
-## Download
+1. Download **[GRAVELGENERATOR-1.6.0-installer.zip](https://github.com/SoL0moon/GRAVELGENERATOR/releases/latest/download/GRAVELGENERATOR-1.6.0-installer.zip)** and unpack it (right-click > Extract All).
+2. Close Dirt Town, then double-click **CLICK HERE TO INSTALL.bat** and type YES.
+3. Start the game and buy GRAVELFEEDER at the forward station (VEHICLES).
 
-Go to **[Releases](../../releases/latest)** and pick one:
+That's it – the installer also sets up the Modloader Fix 1.0 and turns on extended Luau. **Nothing else to download.**
 
-| File | For whom |
-|---|---|
-| `GRAVELGENERATOR-1.6.0-installer.zip` | **Easy, everything in one:** unpack, double-click `CLICK HERE TO INSTALL.bat`, type YES. Installs Modloader Fix 1.0 too. |
-| `GRAVELGENERATOR-1.6.0.zip` | **Manual:** unpack into the game folder yourself (same as on Nexus). |
-| `GRAVELGENERATOR-1.6.0-source.zip` | Source code of `gravelfeeder.dll` (also in [`source/`](source)). |
+Windows says "Windows protected your PC"? Click **More info > Run anyway**. Never played Dirt Town on this PC? Start it once to the main menu first.
+Back up your saves first (`AppData\Roaming\Dirt Town`). 1.6.0 is for Dirt Town build `8bc760ee0dcf` (December 20 update).
 
-## Easy install (with installer)
+## Manual install (advanced, without installer)
 
-1. Start the game once (to the main menu), then close it.
-2. **SAVE UR DATA:** back up `AppData\Roaming\Dirt Town` (your saves).
-3. Unpack the **whole** zip (right-click > Extract All). Do not run it from inside the zip.
-4. Double-click **`CLICK HERE TO INSTALL.bat`**, read the notice, type **YES**.
-   It also installs Modloader Fix 1.0 if your Mod Loader does not know build `8bc760ee0dcf` (your old `version.dll` is kept as `version.dll.bak`).
-5. Start the game and buy GRAVELFEEDER or GRAVELFEEDER BIG at the forward station (VEHICLES).
-
-Windows may say "Windows protected your PC": click **More info > Run anyway**.
-The installer only installs Modloader Fix 1.0 (if needed), copies the mod files, sets `extended luau = true`, writes `install-log.txt` and shows every error in red.
-
-## Manual install (without installer)
+Only if you don't want the installer. The manual zip is on Nexus.
 
 1. Install [Modloader Fix 1.0](https://github.com/SoL0moon/DIRT-TOWN-MODLOADER-FIX/releases/latest) and start the game once.
 2. Close Dirt Town.
