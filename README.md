@@ -2,13 +2,13 @@
 <h1 align="center">GRAVELGENERATOR - NO ROCKS NEEDED - DRIVEABLE</h1>
 
 <p align="center">
-  <a href="https://github.com/SoL0moon/GRAVELGENERATOR/releases/download/v1.8.0/GRAVELGENERATOR-1.8.0-installer.zip"><img alt="Download with installer" height="48" src="https://img.shields.io/badge/DOWNLOAD-WITH%20INSTALLER%20(1.8.0)-1f6feb?style=for-the-badge"></a>
+  <a href="https://github.com/SoL0moon/GRAVELGENERATOR/releases/latest"><img alt="Download with installer" height="48" src="https://img.shields.io/badge/DOWNLOAD-WITH%20INSTALLER%20(1.8.0)-1f6feb?style=for-the-badge"></a>
 </p>
 
 | Download | What it is |
 |---|---|
-| **[GRAVELGENERATOR 1.8.0 with installer](https://github.com/SoL0moon/GRAVELGENERATOR/releases/download/v1.8.0/GRAVELGENERATOR-1.8.0-installer.zip)** | both machines, a double-click installs them |
-| [GRAVELGENERATOR 1.8.0 without installer](https://github.com/SoL0moon/GRAVELGENERATOR/releases/download/v1.8.0/GRAVELGENERATOR-1.8.0.zip) | the same files, you unpack them yourself |
+| **[GRAVELGENERATOR 1.8.0 with installer](https://github.com/SoL0moon/GRAVELGENERATOR/releases/latest)** | both machines, a double-click installs them |
+| [GRAVELGENERATOR 1.8.0 without installer](https://github.com/SoL0moon/GRAVELGENERATOR/releases/latest) | the same files, you unpack them yourself |
 | [GRAVELFEEDER TRAILER 1.0](https://github.com/SoL0moon/GRAVELGENERATOR/releases/download/trailer-v1.0/GRAVELFEEDER-TRAILER-1.0.zip) | extra: the small feeder as a trailer, needs GRAVELGENERATOR |
 | [Open Dirt Mod Loader](https://www.nexusmods.com/dirttown/mods/583) | needed for all of them, on Nexus Mods |
 
