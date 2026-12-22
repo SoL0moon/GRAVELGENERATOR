@@ -1,7 +1,18 @@
 
 <h1 align="center">GRAVELGENERATOR - NO ROCKS NEEDED - DRIVEABLE</h1>
 
-<h2 align="center"><a href="https://www.nexusmods.com/dirttown/mods/481"><b>&gt;&gt;&gt; DOWNLOAD ON NEXUS MODS &lt;&lt;&lt;</b></a></h2>
+<p align="center">
+  <a href="https://github.com/SoL0moon/GRAVELGENERATOR/releases/download/v1.8.0/GRAVELGENERATOR-1.8.0-installer.zip"><img alt="Download with installer" height="48" src="https://img.shields.io/badge/DOWNLOAD-WITH%20INSTALLER%20(1.8.0)-1f6feb?style=for-the-badge"></a>
+</p>
+
+| Download | What it is |
+|---|---|
+| **[GRAVELGENERATOR 1.8.0 with installer](https://github.com/SoL0moon/GRAVELGENERATOR/releases/download/v1.8.0/GRAVELGENERATOR-1.8.0-installer.zip)** | both machines, a double-click installs them |
+| [GRAVELGENERATOR 1.8.0 without installer](https://github.com/SoL0moon/GRAVELGENERATOR/releases/download/v1.8.0/GRAVELGENERATOR-1.8.0.zip) | the same files, you unpack them yourself |
+| [GRAVELFEEDER TRAILER 1.0](https://github.com/SoL0moon/GRAVELGENERATOR/releases/download/trailer-v1.0/GRAVELFEEDER-TRAILER-1.0.zip) | extra: the small feeder as a trailer, needs GRAVELGENERATOR |
+| [Open Dirt Mod Loader](https://www.nexusmods.com/dirttown/mods/583) | needed for all of them, on Nexus Mods |
+
+<p align="center">Also on <a href="https://www.nexusmods.com/dirttown/mods/481">Nexus Mods</a>.</p>
 
 <p align="center"><b>1.8.0 needs <a href="https://www.nexusmods.com/dirttown/mods/583">Open Dirt Mod Loader</a> 0.2.0 or newer. Install the loader first.</b></p>
 
@@ -18,11 +29,12 @@ Mostly drivable – put them wherever you want.
 
 1. Install **[Open Dirt Mod Loader](https://www.nexusmods.com/dirttown/mods/583)** and close Dirt Town.
 2. Back up your saves (`AppData\Roaming\Dirt Town`).
-3. Download **GRAVELGENERATOR-1.8.0-installer.zip** from [Releases](https://github.com/SoL0moon/GRAVELGENERATOR/releases/latest) and unpack the whole zip.
+3. Download it **with installer** (button at the top) and unpack the whole zip.
 4. Double-click **CLICK HERE TO INSTALL.bat**, read the notice, type YES. It checks for the loader, replaces an older version, copies the machines and writes `install-log.txt`. It does not install a loader.
 5. Start the game and buy GRAVELFEEDER or GRAVELFEEDER BIG at the forward station (VEHICLES).
 
 Windows says "Windows protected your PC"? Click **More info > Run anyway**. Never played Dirt Town on this PC? Start it once to the main menu first.
+
 **Without the installer:** use `GRAVELGENERATOR-1.8.0.zip` (Nexus Mods or Releases) and unpack it into the game folder.
 Coming from 1.7.0 or older, first delete the folders `gravelfeeder` and `trackfeeder` in `%APPDATA%\Dirt Town\<number>\mods\`,
 otherwise the old machines stay.
