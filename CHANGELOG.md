@@ -1,5 +1,15 @@
 # Changelog
 
+## 1.8.0
+- **GRAVELFEEDER BIG has a new model of its own**: a tracked machine with a round gravel silo. Its id stays `trackfeeder`.
+- **Real gravel falls from its belt**, onto the ground and into the truck bed. When the heap in the bed gets high, the
+  rest is laid in with the game's own fill.
+- **Both machines load only when the truck's bed is really under the end of the belt.** The loading zone setting and its
+  keys (Alt+PageUp / Alt+PageDown) are gone. A tilted bed is not loaded.
+- GRAVELFEEDER BIG loads trucks at 25 m³/min at most (setting `mulde` in `mod_configs\gravelfeeder.ini`, 5 to 100).
+- The card counts loose gravel in the bed at once.
+- Needs Open Dirt Mod Loader 0.2.0 or newer.
+
 ## 1.7.0
 - **Runs on Open Dirt Mod Loader** 0.1.0 or newer (Nexus Mods). The Modloader Fix is no longer bundled or
   installed, and `extended luau` is not needed.

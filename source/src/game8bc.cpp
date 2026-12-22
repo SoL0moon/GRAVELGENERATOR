@@ -1,5 +1,9 @@
-﻿#include "game8bc.h"
+#include "game8bc.h"
+#ifndef NOMINMAX
+#define NOMINMAX
+#endif
 #include <windows.h>
+#include <algorithm>
 #include <cmath>
 #include <cstdio>
 #include <cstring>
@@ -9,6 +13,8 @@ namespace {
     const std::uint8_t* g_exe = nullptr;
     bool g_ready = false;
     char g_status[200] = "not checked yet";
+    bool g_grains = false, g_beds = false;
+    char g_grainStatus[200] = "not checked yet";
 
     // ---- build 8bc760ee0dcf
     const char* const kBuild = "8bc760ee0dcf";
@@ -38,6 +44,35 @@ namespace {
         { 0x11EE0A1, "488b8bd01d0100", "tippers (site+0x11DD0)" },
         { 0x11EE0BF, "8b8170160000", "a tipper's +0x1670 (next to its container)" },
     };
+    // loose grains: (grain system, float pos[3], float vel[3], material) -> taken; the places the game calls it from
+    constexpr std::uint32_t kQueueGrain = 0x13CEEE0, kGround = 0xD174B0;   // ground: (site, float x, float z) -> y
+    const Code kGrainCode[] = {
+        { 0x13CEEE0, "534883c480488b81180300004989ca39", "grain queue" },
+        { 0x1112C5F, "488d8ec84a0000", "grain system (site+0x4AC8)" },
+        { 0x1112C98, "488b9650db0100", "loose volume per material (site+0x1DB50)" },
+        { 0x112D324, "488b96c84d0000", "free grains (grain system+0x300)" },
+        { 0x112D32B, "2b96e04d0000", "queued grains (grain system+0x318)" },
+        { 0x13D2945, "48c7830003000000000800", "grain pool (0x80000 places)" },
+        { 0xD174B0, "4883ec48c5fa1081243a0000c5ea5ed0", "ground height" },
+        { 0x1112C39, "e87248c0ff", "ground height under a new grain" },
+    };
+    // a bed's load: its grid and place (only for grains that fall into beds)
+    const Code kBedCode[] = {
+        { 0x11FF1DE, "803800", "container in use (+0)" },
+        { 0x12015D0, "c5f8109bf0000000c5e8595330", "container's up axis (+0x30)" },
+        { 0x12015F5, "c4e269984b20488b8c2448010000c4e271984340", "container's side axes (+0x20, +0x40)" },
+        { 0x120161D, "c5fd584360", "container's place (+0x60)" },
+        { 0x1200787, "c5ca588b10010000", "load grid x (load+8)" },
+        { 0x120079D, "c4e239a99314010000", "load grid z (load+0xC)" },
+        { 0x12006C1, "c57a10b318010000c57a10bb1c010000", "load cell size (load+0x10)" },
+        { 0x3AE652, "410fafc001c8", "load cell order" },
+        { 0x1BAD43A, "8b3e0faf7e04", "load grid size (load+0)" },
+        { 0x1BAD448, "488b46204889f9488b5640", "load cells and rims (load+0x20, +0x40)" },
+        { 0x11FBF23, "c4c17a109c2480000000", "bed's fill level (bed info+0x80)" },
+        { 0x11FC25C, "c5fa109b2c140000", "tipper box's rim (+0x142C)" },
+        { 0x11FC264, "c5fa108b28140000", "tipper box's floor (+0x1428)" },
+    };
+    constexpr std::uintptr_t sGrains = 0x4AC8, gFree = 0x300, gQueued = 0x318, sLoose = 0x1DB50;
     constexpr std::uintptr_t sMachines = 0x15760;      // {Machine** data, count}
     constexpr std::uintptr_t sContainers = 0x16710;    // {Container* data, count}
     constexpr std::uintptr_t cSize = 0x340, cLoad = 0x108;
@@ -102,6 +137,16 @@ namespace {
         __try { reinterpret_cast<InfoFn>(fn)(out, m); return true; }
         __except (EXCEPTION_EXECUTE_HANDLER) { return false; }
     }
+    using GrainFn = bool (*)(std::uintptr_t grains, const float* pos, const float* vel, std::uint32_t material);
+    bool CallGrain(std::uintptr_t fn, std::uintptr_t g, const float* p, const float* v, std::uint32_t mat, bool* ok) {
+        __try { *ok = reinterpret_cast<GrainFn>(fn)(g, p, v, mat); return true; }
+        __except (EXCEPTION_EXECUTE_HANDLER) { return false; }
+    }
+    using GroundFn = float (*)(std::uintptr_t site, float x, float z);
+    bool CallGround(std::uintptr_t fn, std::uintptr_t s, float x, float z, float* y) {
+        __try { *y = reinterpret_cast<GroundFn>(fn)(s, x, z); return true; }
+        __except (EXCEPTION_EXECUTE_HANDLER) { return false; }
+    }
     bool IsTipper(std::uintptr_t s, std::uintptr_t m) {
         std::uintptr_t lst = 0, d = 0; std::size_t n = 0;
         if (!Rd(s + sTippers, lst) || !lst || !List(lst, 256, d, n)) return false;
@@ -113,15 +158,20 @@ namespace {
     }
 }
 
+// the copy sits behind a pointer the compiler cannot see through: some compilers only guard calls in a __try
+static void RawCopy(void* dst, const void* src, std::size_t n) { memcpy(dst, src, n); }
+static void (*volatile g_rawCopy)(void*, const void*, std::size_t) = &RawCopy;
 bool CopyIn(std::uintptr_t addr, void* dst, std::size_t n) {
     if (!addr) return false;
-    __try { memcpy(dst, reinterpret_cast<const void*>(addr), n); return true; }
+    __try { g_rawCopy(dst, reinterpret_cast<const void*>(addr), n); return true; }
     __except (EXCEPTION_EXECUTE_HANDLER) { return false; }
 }
 
 bool Init(const std::uint8_t* exe, const char* id) {
     g_exe = exe;
     g_ready = false;
+    g_grains = false;
+    snprintf(g_grainStatus, sizeof g_grainStatus, "not a game build this knows");
     if (!exe) { snprintf(g_status, sizeof g_status, "the loader gave no game base: everything stays off"); return false; }
     if (!id || strcmp(id, kBuild)) {
         snprintf(g_status, sizeof g_status, "game build %s is not one this knows (%s): everything stays off", id && id[0] ? id : "?", kBuild);
@@ -135,6 +185,15 @@ bool Init(const std::uint8_t* exe, const char* id) {
     };
     for (const auto& c : kRoutines) if (!Is(c.rva, c.hex)) add(c.name);
     for (const auto& c : kFields) if (!Is(c.rva, c.hex)) add(c.name);
+    int gbad = 0;
+    const char* gwhat = "";
+    for (const auto& c : kGrainCode) if (!Is(c.rva, c.hex)) { if (!gbad++) gwhat = c.name; }
+    g_grains = gbad == 0;
+    g_beds = g_grains;
+    const char* bwhat = "";
+    for (const auto& c : kBedCode) if (!Is(c.rva, c.hex)) { g_beds = false; bwhat = c.name; }
+    if (g_grains) snprintf(g_grainStatus, sizeof g_grainStatus, "the game's grain queue is where expected, falling into beds %s%s", g_beds ? "ON" : "OFF: differs at ", bwhat);
+    else snprintf(g_grainStatus, sizeof g_grainStatus, "%d place(s) differ (first: %s)", gbad, gwhat);
     if (nbad) {
         snprintf(g_status, sizeof g_status, "build %s, but %d place(s) differ (%s): everything stays off", kBuild, nbad, bad);
         return false;
@@ -215,6 +274,8 @@ bool BedOf(std::uintptr_t s, std::uintptr_t m, Bed& b) {
         std::int32_t c = -1;
         if (!Rd(m + tContainer, c) || c < 0 || std::size_t(c) >= n) return false;
         b.machine = m; b.container = c; b.kind = BedKind::Tipper;
+        float rim = 0, floor = 0;
+        if (Rd(m + 0x142C, rim) && Rd(m + 0x1428, floor)) b.limit = rim - ((rim - floor + 1) * 0.5f + floor);   // the game's own sum
         return true;
     }
     std::uintptr_t vt = 0, fn = 0;
@@ -226,6 +287,7 @@ bool BedOf(std::uintptr_t s, std::uintptr_t m, Bed& b) {
     memcpy(&c, out, sizeof c);
     if (c < 0 || std::size_t(c) >= n) return false;
     b.machine = m; b.container = c; b.kind = BedKind::Bed;
+    memcpy(&b.limit, out + 0x80, sizeof b.limit);
     return true;
 }
 double Aboard(std::uintptr_t s, const Bed& b) {
@@ -245,5 +307,93 @@ double FillBed(std::uintptr_t s, const Bed& b, int material, double m3, char* er
     if (!std::isfinite(laid) || laid < 0) laid = 0;
     snprintf(err, n, "%.3f m3 laid (container %d)", laid, b.container);
     return laid;
+}
+
+namespace {
+struct Grid { std::int32_t nx, nz; float x0, z0, cx, cz; };
+struct Area { float ax[3][4]; double at[3]; Grid g; std::uintptr_t load; };     // the bed's axes (x, up, z), place and grid
+bool ReadArea(std::uintptr_t s, const Bed& b, Area& a) {
+    std::uint8_t used = 0;
+    a.load = ContainerLoad(s, b.container);
+    if (!g_beds || !a.load) return false;
+    const std::uintptr_t c = a.load - cLoad;
+    if (!Rd(c, used) || !used || !CopyIn(c + 0x20, a.ax, sizeof a.ax) || !CopyIn(c + 0x60, a.at, sizeof a.at) || !Rd(a.load, a.g)) return false;
+    const Grid& g = a.g;
+    return g.nx > 0 && g.nz > 0 && g.nx <= 256 && g.nz <= 256 && g.cx > 0 && g.cz > 0 && a.ax[1][1] > 0.8f;   // a tipped bed is not loaded
+}
+void Local(const Area& a, double x, double y, double z, double* l) {
+    const double w[3] = { x - a.at[0], y - a.at[1], z - a.at[2] };
+    for (int i = 0; i < 3; ++i) l[i] = w[0] * a.ax[i][0] + w[1] * a.ax[i][1] + w[2] * a.ax[i][2];
+}
+bool Inside(const Grid& g, double x, double z, double m) {
+    return x >= g.x0 + m && z >= g.z0 + m && x <= g.x0 + g.nx * g.cx - m && z <= g.z0 + g.nz * g.cz - m;
+}
+}  // namespace
+bool BedsReady() { return g_beds; }
+bool PointOverBed(std::uintptr_t s, const Bed& b, double x, double z) {
+    Area a; double l[3];
+    if (!ReadArea(s, b, a)) return false;
+    Local(a, x, a.at[1], z, l);
+    return Inside(a.g, l[0], l[2], 0);
+}
+bool StreamIntoBed(std::uintptr_t s, const Bed& b, const V3& p, const V3& v, double margin, Stream& out) {
+    out = {};
+    Area a; double l[3];
+    if (!g_grains || !ReadArea(s, b, a)) return false;
+    Local(a, p.x, p.y, p.z, l);
+    const double reach = 6 + (a.g.nx * a.g.cx + a.g.nz * a.g.cz);
+    if (std::fabs(l[0]) > reach || std::fabs(l[2]) > reach) return false;    // far away: no need to read its load
+    std::uintptr_t cells = 0, rims = 0; std::uint64_t n = 0;
+    if (!Rd(a.load + 0x20, cells) || !Rd(a.load + 0x28, n) || !Rd(a.load + 0x40, rims) || !cells || !rims ||
+        n != std::uint64_t(a.g.nx) * std::uint64_t(a.g.nz)) return false;
+    static float cell[256 * 256][8], rim[256 * 256];
+    if (!CopyIn(cells, cell, std::size_t(n) * 32) || !CopyIn(rims, rim, std::size_t(n) * 4)) return false;
+    auto height = [&](std::size_t i) { return double(cell[i][0]) + cell[i][4] + cell[i][5] + cell[i][6] + cell[i][7]; };
+    const double top = b.limit;                                 // the game's fill level in this bed
+    if (!std::isfinite(top)) return false;
+    for (std::size_t i = 0; i < n; ++i) {
+        const double lvl = std::fmin(rim[i], top), h = height(i);
+        if (std::isfinite(lvl) && std::isfinite(h) && lvl > h) out.room += (lvl - h) * a.g.cx * a.g.cz;
+    }
+    for (double t = 0; t < 3; t += 1 / 120.0) {
+        Local(a, p.x + v.x * t, p.y + v.y * t - 4.905 * t * t, p.z + v.z * t, l);
+        if (l[1] > top) continue;
+        if (t == 0 || !Inside(a.g, l[0], l[2], margin)) return false;   // the mouth is not above the bed, or they miss it
+        const int ix = std::min(int((l[0] - a.g.x0) / a.g.cx), a.g.nx - 1), iz = std::min(int((l[2] - a.g.z0) / a.g.cz), a.g.nz - 1);
+        out.fall = t;
+        // a heap may stand over the fill level as far as its slope still ends inside the nearest side
+        const double dx = std::fmin(l[0] - a.g.x0, a.g.x0 + a.g.nx * a.g.cx - l[0]), dz = std::fmin(l[2] - a.g.z0, a.g.z0 + a.g.nz * a.g.cz - l[2]);
+        out.high = height(std::size_t(ix) * a.g.nz + iz) > top - 0.3;
+        out.heaped = height(std::size_t(ix) * a.g.nz + iz) > top + std::fmin(0.6, 0.6 * std::fmin(dx, dz));
+        return true;
+    }
+    return false;
+}
+bool GrainsReady() { return g_grains; }
+const char* GrainStatus() { return g_grainStatus; }
+int GrainsFree(std::uintptr_t s) {
+    std::uint64_t freeNow = 0, queued = 0;
+    if (!g_grains || !s || !Rd(s + sGrains + gFree, freeNow) || !Rd(s + sGrains + gQueued, queued)) return -1;
+    if (freeNow > std::uint64_t(kGrainPool) || queued > freeNow) return -1;
+    return int(freeNow - queued);
+}
+bool GroundY(std::uintptr_t s, double x, double z, double& y) {
+    float h = 0;
+    if (!g_grains || !s || !CallGround(reinterpret_cast<std::uintptr_t>(g_exe) + kGround, s, float(x), float(z), &h) || !std::isfinite(h)) return false;
+    y = h;
+    return true;
+}
+bool SpawnGrain(std::uintptr_t s, const V3& p, const V3& v, int material) {
+    std::uintptr_t loose = 0; std::size_t n = 0;
+    if (!g_grains || material < 0 || !List(s + sLoose, 64, loose, n) || std::size_t(material) >= n) return false;
+    const float fp[4] = { float(p.x), float(p.y), float(p.z), 0 }, fv[4] = { float(v.x), float(v.y), float(v.z), 0 };
+    bool taken = false;
+    if (!CallGrain(reinterpret_cast<std::uintptr_t>(g_exe) + kQueueGrain, s + sGrains, fp, fv, std::uint32_t(material), &taken)) {
+        g_grains = false;
+        snprintf(g_grainStatus, sizeof g_grainStatus, "the game faulted in its grain queue: falling gravel is off");
+        return false;
+    }
+    if (taken) reinterpret_cast<double*>(loose)[material] += kGrainM3;   // what the game does after its own calls
+    return taken;
 }
 }  // namespace g8

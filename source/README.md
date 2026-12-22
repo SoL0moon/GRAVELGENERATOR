@@ -1,17 +1,24 @@
 # gravelfeeder.dll (GRAVELGENERATOR controls)
 
 Source of `mods\gravelfeeder\gravelfeeder.dll` for the GRAVELFEEDER and GRAVELFEEDER BIG machines in Dirt Town:
-the card at the bottom centre, the keys (settings in `mod_configs\gravelfeeder.ini`), and loading trucks parked under the belt. The machine
-scripts (`gravelfeeder_step.luau`, `trackfeeder_step.luau`) pour the ground pile themselves.
+the card at the bottom centre, the keys (settings in `mod_configs\gravelfeeder.ini`), loading trucks parked under the belt, and the
+real gravel that falls from the BIG's belt. The machine scripts (`gravelfeeder_step.luau`, `trackfeeder_step.luau`) decide when
+gravel runs.
 
 This is a rewrite for game build **8bc760ee0dcf** (0.2.0 public, Steam build 27535554). The 1.5.0 source was lost.
-It is a plugin for **Open Dirt Mod Loader** 0.1.0 or newer (on Nexus Mods) and uses its API (`sdk/opendirt.h`,
-`OdlPluginMain`). On any other game build truck loading stays off.
+It is a plugin for **Open Dirt Mod Loader** 0.2.0 or newer (on Nexus Mods) and uses its API (`sdk/opendirt.h`,
+`OdlPluginMain`). On any other game build truck loading and falling gravel stay off.
 
 ## Build
 
 ```bat
 build.bat
+```
+
+or without Visual Studio, with zig 0.13 (this is how the released 1.8.0 DLL was built; the MSVC build of 1.8.0 is untested):
+
+```sh
+./build-zig.sh
 ```
 
 Output: `build\gravelfeeder.dll`. Copy it to `<game>\mods\gravelfeeder\`. The loader writes `mods\opendirt.log`.
@@ -29,6 +36,12 @@ Output: `build\gravelfeeder.dll`. Copy it to `<game>\mods\gravelfeeder\`. The lo
 | site: containers {data, count}, 0x340 each, load +0x108 | +0x16710 |
 | site: materials (0x178 each), count | +0x31B8, +0x1DB28 |
 | site: tippers (pointer to {data, count}) | +0x11DD0, tipper container +0x1674 |
+| queue a loose grain (site+0x4AC8, pos, vel, material) | +0x13CEEE0 |
+| ground height where grains live (site, x, z) | +0xD174B0 |
+| loose grains: free places, queued | site+0x4AC8 +0x300, +0x318 |
+| loose m3 per material | site+0x1DB50 |
+| container: used, axes, position | +0, +0x20 / +0x30 / +0x40, +0x60 |
+| container load: grid, cells, rim heights | +0x108, cells at +0x20, rims at +0x40 |
 
 Every routine's first bytes and the instructions carrying these offsets are checked at start (`src/game8bc.cpp`);
 if anything differs, truck loading stays off and the log says which.
