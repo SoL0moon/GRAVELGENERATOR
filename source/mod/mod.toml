@@ -1,0 +1,39 @@
+# GRAVELFEEDER and GRAVELFEEDER BIG: the card at the bottom centre, the keys, truck loading and falling gravel.
+# For the Dirt Town Mod Loader 4.1.0 or newer. Needs extended luau = true in mod_configs\mod_loader.ini.
+name = "GRAVELGENERATOR controls"
+version = "1.8.1"
+author = "SoL0moon"
+description = "For GRAVELFEEDER and GRAVELFEEDER BIG: card at the bottom centre, Y on, X off, Alt+Y mode, PageUp/PageDown 100 or 50 m3 per minute, and loading of trucks parked under the belt."
+loader = "4.1.0"
+needs = ["gravelfeeder.dll"]
+events = ["tick"]
+
+[[setting]]
+name = "an"
+default = "Y"
+help = "Switches the GRAVELFEEDER nearby on."
+
+[[setting]]
+name = "aus"
+default = "X"
+help = "Switches the GRAVELFEEDER nearby off."
+
+[[setting]]
+name = "modus"
+default = "Alt+Y"
+help = "Changes the mode of the GRAVELFEEDER nearby: bed + ground (a pile when no truck is under the belt) or beds only."
+
+[[setting]]
+name = "mehr"
+default = "PageUp"
+help = "Sets the GRAVELFEEDER nearby to 100 m3 per minute."
+
+[[setting]]
+name = "weniger"
+default = "PageDown"
+help = "Sets the GRAVELFEEDER nearby to 50 m3 per minute."
+
+[[setting]]
+name = "mulde"
+default = "25"
+help = "Most m3 per minute while gravel falls into a truck bed (5 to 100). Slower spreads better."

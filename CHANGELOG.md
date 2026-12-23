@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.8.1
+- **Runs on Keem's Dirt Town Mod Loader** 4.1.0 or newer. Needs `extended luau = true` in `mod_configs\mod_loader.ini`; the
+  installer sets it, and the game shows a note when it is off.
+- **W and S are swapped on both machines**: W now drives towards the belt, so the belt is the front.
+- Open Dirt Mod Loader users stay on 1.8.0.
+
 ## 1.8.0
 - **GRAVELFEEDER BIG has a new model of its own**: a tracked machine with a round gravel silo. Its id stays `trackfeeder`.
 - **Real gravel falls from its belt**, onto the ground and into the truck bed. When the heap in the bed gets high, the

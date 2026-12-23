@@ -6,8 +6,8 @@ real gravel that falls from the BIG's belt. The machine scripts (`gravelfeeder_s
 gravel runs.
 
 This is a rewrite for game build **8bc760ee0dcf** (0.2.0 public, Steam build 27535554). The 1.5.0 source was lost.
-It is a plugin for **Open Dirt Mod Loader** 0.2.0 or newer (on Nexus Mods) and uses its API (`sdk/opendirt.h`,
-`OdlPluginMain`). On any other game build truck loading and falling gravel stay off.
+It is written against the API of **Open Dirt Mod Loader** (`sdk/opendirt.h`, `OdlPluginMain`). `src/keem_host.cpp` puts the same
+API on top of the **Dirt Town Mod Loader** 4.1.0 or newer (`sdk/modloader.h`), which 1.8.1 is released for. On any other game build truck loading and falling gravel stay off.
 
 ## Build
 
@@ -15,13 +15,14 @@ It is a plugin for **Open Dirt Mod Loader** 0.2.0 or newer (on Nexus Mods) and u
 build.bat
 ```
 
-or without Visual Studio, with zig 0.13 (this is how the released 1.8.0 DLL was built; the MSVC build of 1.8.0 is untested):
+or without Visual Studio, with zig 0.13 (this is how the released DLLs were built; the MSVC build is untested):
 
 ```sh
 ./build-zig.sh
 ```
 
-Output: `build\gravelfeeder.dll`. Copy it to `<game>\mods\gravelfeeder\`. The loader writes `mods\opendirt.log`.
+Output: `build\gravelfeeder.dll`. Copy it with `mod\mod.toml` to `<game>\mods\gravelfeeder\`. The log is `mods\modloader.log`
+(Open Dirt: `mods\opendirt.log`).
 
 ## What it uses from the game (build 8bc760ee0dcf)
 
@@ -59,3 +60,4 @@ The parts taken from other projects keep their own MIT licences: see Credits.
 - The way the game's bed fills are called comes from Dirt Town Casual (formerly Trainer Plus) by nykez, MIT licence
   (`mod/docs/LICENSE_TrainerPlus.txt`), https://github.com/nykez/DirtTownCasual
 - `sdk/opendirt.h`: plugin API of Open Dirt Mod Loader by SoL0moon, MIT licence.
+- `sdk/modloader.h`: Dirt Town Mod Loader by veilednet, MIT licence (`sdk/LICENSE-modloader.txt`).

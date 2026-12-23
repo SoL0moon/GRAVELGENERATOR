@@ -21,6 +21,7 @@
 #include <windows.h>
 #include "opendirt.h"
 #include "game8bc.h"
+#include "keem_host.h"
 #include <algorithm>
 #include <cmath>
 #include <cstdio>
@@ -34,6 +35,7 @@ static const OdlHost* ml = nullptr;
 static const OdlLua* lu = nullptr;
 static bool g_loading = false;                             // the game build is known: trucks can be loaded
 static CRITICAL_SECTION g_cs;
+static bool g_keem = false;                                // on the Dirt Town Mod Loader: its log, its shorter card
 
 namespace {
     const char* const kM3 = "m\xC2\xB3";
@@ -282,7 +284,7 @@ namespace {
         case 0: snprintf(state, sizeof state, "OFF"); break;
         case 1: snprintf(state, sizeof state, "ON %s gravel running (%.0f %s/min)", kDash, f.rate, kM3); break;
         case 2: snprintf(state, sizeof state, "ON %s pile full, waiting", kDash); break;
-        case 3: snprintf(state, sizeof state, "ERROR %s see mods\\opendirt.log", kDash); break;
+        case 3: snprintf(state, sizeof state, "ERROR %s see mods\\%s", kDash, g_keem ? "modloader.log" : "opendirt.log"); break;
         case 4: snprintf(state, sizeof state, "ON %s a vehicle is under the belt, waiting", kDash); break;
         case 5: snprintf(state, sizeof state, "ON %s loading a truck (%.0f %s/min)", kDash, f.bedRate, kM3); break;
         case 6: snprintf(state, sizeof state, "ON %s bed full, waiting", kDash); break;
@@ -290,7 +292,10 @@ namespace {
         default: snprintf(state, sizeof state, "%d", f.state);
         }
         const char* mode = f.bedsOnly ? "BEDS ONLY" : "BED + GROUND";
-        if (!g_loading)
+        if (g_keem)                                         // its card takes 95 bytes here
+            snprintf(hint, sizeof hint, "%s - %.1f %s so far, %.1f %s into trucks%s", mode, f.total + f.intoTrucks, kM3, f.intoTrucks, kM3,
+                     !g_loading ? " (loading off)" : "");
+        else if (!g_loading)
             snprintf(hint, sizeof hint, "Mode %s %s %.1f %s gravel so far %s truck loading off on this game version", mode, kDash, f.total, kM3, kDash);
         else if (f.loading)
             snprintf(hint, sizeof hint, "Mode %s %s %s: %.1f %s aboard %s %.1f %s gravel so far, %.1f %s into trucks", mode, kDash,
@@ -414,8 +419,15 @@ namespace {
     }
 }
 
+extern "C" __declspec(dllexport) int OdlPluginMain(const OdlHost* host);
+
 BOOL WINAPI DllMain(HINSTANCE h, DWORD why, LPVOID) {
-    if (why == DLL_PROCESS_ATTACH) { DisableThreadLibraryCalls(h); InitializeCriticalSection(&g_cs); }
+    if (why == DLL_PROCESS_ATTACH) {
+        DisableThreadLibraryCalls(h);
+        InitializeCriticalSection(&g_cs);
+        // Open Dirt Mod Loader calls OdlPluginMain; the Dirt Town Mod Loader only loads the DLL
+        if (const OdlHost* host = KeemHost()) { g_keem = true; OdlPluginMain(host); }
+    }
     return TRUE;
 }
 
@@ -446,6 +458,8 @@ extern "C" __declspec(dllexport) int OdlPluginMain(const OdlHost* host) {
               ml->lua_function(MOD, "gravelfeeder", "debug", &L_debug) &&
               ml->lua_function(MOD, "gravelfeeder", "pour", &L_pour) &&
               ml->lua_function(MOD, "gravelfeeder", "ground", &L_ground);
+    } else if (g_keem) {
+        KeemSayLuauOff();
     } else {
         ml->log(MOD, "the loader has no Luau on this game build: the GRAVELFEEDER controls do nothing");
     }
